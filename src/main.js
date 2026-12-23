@@ -65,6 +65,15 @@ const input = new Input(action);
 const form = $('setup'), opts = () => { const d = new FormData(form); return { team: +d.get('team'), difficulty: +d.get('difficulty'), level: +d.get('level'), laps: +d.get('laps'), assist: d.has('assist'), steerAssist: d.has('steerAssist') }; };
 
 $('teams').innerHTML = TEAMS.map((t, i) => `<label style="--m:${t.main};--a:${t.accent}"><input type="radio" name="team" value="${i}" ${i ? '' : 'checked'}><i></i>${t.name}</label>`).join('');
+/** Le scelte restano nel browser. Un valore salvato che non esiste più viene ignorato e vale il predefinito. */
+const save = () => store.set('gpr-opts', JSON.stringify({ ...opts(), view }));
+function restore() {
+  let o; try { o = JSON.parse(store.get('gpr-opts')); } catch { /* dati rovinati */ }
+  if (!o || typeof o !== 'object') return;
+  for (const n of ['team', 'difficulty', 'level', 'laps']) { const r = [...form.elements[n]].find((x) => x.value === String(o[n])); if (r) r.checked = true; }
+  for (const n of ['assist', 'steerAssist']) if (typeof o[n] === 'boolean') form.elements[n].checked = o[n];
+  if ([0, 1, 2].includes(o.view)) view = o.view;
+}
 function intro() {
   best = parseFloat(store.get(bestKey())) || null;
   $('record').textContent = best ? `Il tuo giro migliore qui è ${fmt(best)}. Parti ottavo: arriva primo.` : 'Dieci monoposto, un circuito sul mare. Parti ottavo: arriva primo.';
@@ -110,7 +119,7 @@ form.addEventListener('submit', (e) => { e.preventDefault(); begin(); });
 form.addEventListener('change', (e) => { 
   if (e.target.name === 'team') setup();
   if (e.target.name === 'difficulty') { chooseDifficulty(+e.target.value); for (const n of ['assist', 'steerAssist']) form.elements[n].checked = difficulty < 2; }
-  describe();
+  describe(); save();
 });
 const fold = () => { $('more').open = !COMPACT.matches; };
 fold(); COMPACT.addEventListener('change', fold);
@@ -139,7 +148,7 @@ function action(a) {
   if (a === 'pause') pause(!paused);
   else if (a === 'blur') pause(true);
   else if (paused) return;
-  else if (a === 'camera') view = (view + 1) % 3;
+  else if (a === 'camera') { view = (view + 1) % 3; save(); }
   else if (a === 'mute') { sound.muted = !sound.muted; hud.message(sound.muted ? 'Audio spento' : 'Audio acceso', 1); }
   else if (a === 'reset' && state === 'race') { const p = race.player, keep = (({ energy, lapTimes, lapStart, finished, lap, started }) => ({ energy, lapTimes, lapStart, finished, lap, started }))(p); Object.assign(p.place(p.progress, at(track, track.line, p.s)), keep); camH = p.h; }
 }
@@ -232,7 +241,7 @@ function update(dt) {
   sound.ctx && sound.update(race.player, race.cars, !paused && state !== 'menu');
 }
 
-chooseDifficulty(opts().difficulty); begin(true); resize(); addEventListener('resize', resize);
+restore(); chooseDifficulty(opts().difficulty); begin(true); resize(); addEventListener('resize', resize);
 let last = performance.now();
 renderer.setAnimationLoop((now) => { const dt = clamp((now - last) / 1000, 0.0005, 0.1); last = now; adapt(dt); update(dt); renderer.render(scene, camera); });
 if (import.meta.env.DEV) window.__gp = { get race() { return race; }, get state() { return state; }, input, renderer, camera, scene, track, update, render: () => renderer.render(scene, camera), setView: (v) => { view = v; } };
