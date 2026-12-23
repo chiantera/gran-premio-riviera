@@ -226,8 +226,15 @@ function cameraRig(dt) {
 }
 
 // Se il frame rate scende, riduce risoluzione e dettagli invece della fluidità
-let slow = 0, frames = 0;
-function adapt(dt) { frames++; slow += dt; if (slow < 2) return; const f = frames / slow; slow = frames = 0; if (document.hidden) return; if (f < 45 && ratio < 1.2) world.lighten(); if (f < 45 && ratio > 0.7) { ratio = Math.max(0.7, ratio * 0.82); resize(); } }
+// Gli scatti del caricamento non contano, e un rallentamento deve durare almeno due misure di fila
+let slow = 0, frames = 0, bad = 0;
+function adapt(dt) {
+  if (document.hidden || performance.now() < 4000) return void (slow = frames = bad = 0);
+  frames++; slow += dt; if (slow < 2) return;
+  bad = frames / slow < 45 ? bad + 1 : 0; slow = frames = 0; if (bad < 2) return; bad = 0;
+  if (ratio < 1.2) world.lighten();
+  if (ratio > 0.7) { ratio = Math.max(0.7, ratio * 0.82); resize(); }
+}
 
 function update(dt) {
   if (!paused) {
