@@ -15,12 +15,13 @@ import { Hud, fmt } from './hud.js';
 
 const $ = (id) => document.getElementById(id);
 const TEAMS = [
-  { name: 'Scuderia Tramonto', main: '#d2372c', accent: '#f7f1e4', drivers: ['Bellandi', 'Okafor'] },
-  { name: 'Ponente Corse', main: '#1f6fb5', accent: '#f4c13d', drivers: ['Lindqvist', 'Moretto'] },
-  { name: 'Pineta Racing', main: '#1f6b47', accent: '#f0b8c4', drivers: ['Tanabe', 'Carvalho'] },
-  { name: 'Limonaia', main: '#f1b91f', accent: '#17305c', drivers: ['Dubreuil', 'Santoro'] },
-  { name: 'Vela Bianca', main: '#ece7db', accent: '#e8683a', drivers: ['Kovacs', 'Ferrando'] },
+  { name: 'Scuderia Tramonto', main: '#d2372c', accent: '#f7f1e4', look: [0.05, 0.9, -0.55, 0.3], drivers: ['Bellandi', 'Okafor'] },
+  { name: 'Ponente Corse', main: '#1f6fb5', accent: '#f4c13d', look: [0.11, -0.9, -1.5, 0.45], drivers: ['Lindqvist', 'Moretto'] },
+  { name: 'Pineta Racing', main: '#1f6b47', accent: '#f0b8c4', look: [0.03, 1.6, -0.2, 0.18], drivers: ['Tanabe', 'Carvalho'] },
+  { name: 'Limonaia', main: '#f1b91f', accent: '#17305c', look: [0.08, 0.5, -1.2, 0.75], drivers: ['Dubreuil', 'Santoro'] },
+  { name: 'Vela Bianca', main: '#ece7db', accent: '#e8683a', look: [0.04, -1.5, -1.75, 0.6], drivers: ['Kovacs', 'Ferrando'] },
 ];
+const NUMBERS = [7, 22, 4, 16, 31, 11, 9, 27, 3, 18];
 const HELMETS = ['#f4c13d', '#f7f1e4', '#e8683a', '#1c8ba3', '#d2372c'];
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* archivio non disponibile */ } } };
 
@@ -89,11 +90,11 @@ function chooseDifficulty(d) { difficulty = d; setDifficulty(track, d); intro();
 function setup() {
   const o = opts(), drivers = [];
   TEAMS.forEach((team, i) => team.drivers.forEach((name, j) => drivers.push({ id: drivers.length, team, name: i === o.team && j === 0 ? 'Tu' : name, pace: 1 - ((drivers.length * 7) % 10) * 0.1 })));
-  for (const m of models) { scene.remove(m.root); m.root.traverse((n) => { if (n.isMesh && n.parent === m.chassis) { n.geometry.dispose(); n.material.dispose(); } }); }
+  for (const m of models) { scene.remove(m.root); m.root.traverse((n) => { if (n.isMesh && n.parent === m.chassis) { n.geometry.dispose(); n.material.map?.dispose(); n.material.dispose(); } }); }
   race = new Race(track, drivers, { laps: o.laps, level: o.level, playerIndex: o.team * 2, assist: o.assist }); race.steerAssist = o.steerAssist;
   const order = race.cars.filter((c) => !c.isPlayer).sort((a, b) => b.driver.pace - a.driver.pace); order.splice(7, 0, race.player);
   race.grid(order);
-  models = race.cars.map((c, i) => { const m = makeCar(c.driver.team, c.isPlayer ? '#f7f1e4' : HELMETS[(i * 3 + 1) % 5]); scene.add(m.root); return m; });
+  models = race.cars.map((c, i) => { const m = makeCar(c.driver.team, c.isPlayer ? '#f7f1e4' : HELMETS[(i * 3 + 1) % 5], NUMBERS[c.driver.id]); scene.add(m.root); return m; });
   fx.clear(); world.setLights(0);
 }
 
