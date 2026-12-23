@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Gran Premio della Riviera</title>
+  <meta name="claude:search" content="Gioco di corse 3D in stile Formula 1 nel browser. Si guida una monoposto contro nove avversari su un circuito costiero, con boost, scia, giri cronometrati e classifica. Grafica low poly nel tardo pomeriggio, comandi da tastiera, gamepad o touch.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23f7f1e4' stroke='%2317305c' stroke-width='2'/%3E%3Cpath d='M11 9h11v4h-7v2h6v4h-6v5h-4z' fill='%23d2372c'/%3E%3C/svg%3E">
+</head>
+<body>
+  <canvas id="scene" aria-label="Vista 3D della gara"></canvas>
+
+  <div id="hud" hidden>
+    <div id="roundel"><span id="pos">1</span></div>
+    <div id="lap"></div>
+    <ol id="tower"></ol>
+    <dl id="times"><dt>Giro</dt><dd id="tCur">0:00.0</dd><dt>Ultimo</dt><dd id="tLast">–</dd><dt>Migliore</dt><dd id="tBest">–</dd></dl>
+    <canvas id="map" width="360" height="360"></canvas>
+    <canvas id="dial" width="520" height="520"></canvas>
+    <div id="msg" role="status"></div>
+    <div id="hint"></div>
+    <div id="touch">
+      <button data-k="left" aria-label="Sinistra">◀</button><button data-k="right" aria-label="Destra">▶</button>
+      <button data-k="boost">Boost</button><button data-k="brake">Freno</button><button data-k="gas">Gas</button>
+      <button data-k="pause" aria-label="Pausa">Ⅱ</button>
+    </div>
+  </div>
+
+  <main id="menu">
+    <form id="setup">
+      <h1>Gran Premio della Riviera</h1>
+      <p id="record"></p>
+      <fieldset><legend>Scuderia</legend><div id="teams"></div></fieldset>
+      <fieldset class="seg"><legend>Difficoltà</legend>
+        <label><input type="radio" name="difficulty" value="0"><span>Principiante</span></label>
+        <label><input type="radio" name="difficulty" value="1" checked><span>Media</span></label>
+        <label><input type="radio" name="difficulty" value="2"><span>Pro</span></label>
+        <p id="diffNote"></p>
+      </fieldset>
+      <fieldset class="seg"><legend>Avversari</legend>
+        <label><input type="radio" name="level" value="0"><span>Tranquilli</span></label>
+        <label><input type="radio" name="level" value="1" checked><span>Decisi</span></label>
+        <label><input type="radio" name="level" value="2"><span>Spietati</span></label>
+      </fieldset>
+      <fieldset class="seg"><legend>Giri</legend>
+        <label><input type="radio" name="laps" value="2"><span>2</span></label>
+        <label><input type="radio" name="laps" value="3" checked><span>3</span></label>
+        <label><input type="radio" name="laps" value="5"><span>5</span></label>
+        <label><input type="radio" name="laps" value="10"><span>10</span></label>
+      </fieldset>
+      <label class="check"><input type="checkbox" name="assist" checked><span>Frenata assistita, con avversari più lenti</span></label>
+      <label class="check"><input type="checkbox" name="steerAssist" checked><span>Guida assistita: l’auto segue la strada quando giri</span></label>
+      <button class="go" type="submit">Vai in griglia</button>
+      <p class="keys"><kbd>W A S D</kbd> o frecce per guidare, <kbd>Spazio</kbd> boost, <kbd>C</kbd> visuale, <kbd>R</kbd> torna in pista, <kbd>M</kbd> audio, <kbd>Esc</kbd> pausa. Funziona anche con il gamepad.</p>
+    </form>
+  </main>
+
+  <section id="sheet" hidden aria-live="polite">
+    <div class="card"><h2 id="sheetTitle"></h2><p id="sheetText"></p><ol id="results"></ol>
+      <div class="row"><button class="go" id="btnA"></button><button class="alt" id="btnB">Torna al menu</button></div></div>
+  </section>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

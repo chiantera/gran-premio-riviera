@@ -1,0 +1,23 @@
+# Gran Premio della Riviera
+
+Gioco di corse 3D in stile Formula 1, nel browser. Three.js + Vite; modelli, circuito, texture e suoni sono generati dal codice.
+
+    npm install
+    npm run dev      # sviluppo
+    npm run build    # crea dist/index.html, un unico file autonomo
+    npm test         # simula gare complete senza grafica
+
+| Comando | Tasto |
+| --- | --- |
+| Guida | W A S D o frecce |
+| Boost | Spazio o Maiusc sinistro (si ricarica in frenata) |
+| Visuale / guarda dietro | C / B |
+| Torna in pista | R |
+| Audio / pausa | M / Esc o P |
+
+Le tre difficoltà (Principiante, Media, Pro) sono le schede `DIFFICULTIES` in `src/track.js`: aderenza, freni, potenza e margini degli aiuti, con una spiegazione per ogni numero.
+
+- `src/track.js` tracciato (modifica `POINTS`), traiettoria ideale, velocità in curva
+- `src/sim.js` fisica, avversari, contatti, regole di gara
+- `src/world.js`, `src/carModel.js`, `src/effects.js` grafica
+- `src/hud.js`, `src/input.js`, `src/audio.js`, `src/main.js` interfaccia e ciclo di gioco
