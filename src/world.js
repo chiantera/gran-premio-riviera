@@ -235,7 +235,7 @@ export function buildWorld(scene, renderer, track) {
   });
 
   // ---------- Tribune ----------
-  const people = [], roofs = [], conc = new THREE.MeshStandardMaterial({ color: '#cfc3ae', roughness: 0.9 });
+  const people = [], flags = [], roofs = [], conc = new THREE.MeshStandardMaterial({ color: '#cfc3ae', roughness: 0.9 });
   const canopy = new THREE.MeshStandardMaterial({ color: '#f7f1e4', roughness: 0.7, side: THREE.DoubleSide });
   const stand = (s, side, len) => {
     const i = Math.floor(mod(s, T.length) / T.ds), off = (side > 0 ? T.wallR[i] : T.wallL[i]) + 5, p = pointAt(T, s, side * off);
@@ -245,7 +245,10 @@ export function buildWorld(scene, renderer, track) {
       for (let x = -len / 2 + 0.6; x < len / 2; x += 0.78) if (rand() < 0.8) people.push(new THREE.Vector3(x + rand() * 0.2, 1.42 + r * 0.8, r * 1.05).applyMatrix4(g.matrixWorld));
     }
     const roof = box(len + 1, 0.22, 11, 0, 13.4, 4.6, canopy, g); roof.rotation.x = 0.1; roofs.push(roof);
-    for (let x = -len / 2; x <= len / 2; x += len / 4) box(0.3, 14.5, 0.3, x, 6, 9.6, navy, g);
+    for (let x = -len / 2; x <= len / 2; x += len / 4) {
+      box(0.3, 14.5, 0.3, x, 6, 9.6, navy, g); box(0.09, 3.6, 0.09, x, 15.6, -0.6, navy, g);
+      flags.push({ p: new THREE.Vector3(x, 16.7, -0.6).applyMatrix4(g.matrixWorld), r: 0.5, c: ['#d2372c', '#f4c13d', '#1f6fb5', '#1f6b47', '#e8683a'][flags.length % 5] });
+    }
   };
   stand(-150, -1, 80); stand(-55, -1, 80); stand(45, -1, 80); stand(140, -1, 80);
   // Una tribuna all'esterno delle staccate più dure
@@ -255,6 +258,9 @@ export function buildWorld(scene, renderer, track) {
     const side = Math.sign(T.k[i]) || 1, p = pointAt(T, i * T.ds, side * 30);
     if (nearest(p.x, p.z)[0] > 24) stand(i * T.ds, side, 30);
   }
+  // Pubblico che esulta, bandiere ed erba al vento: si muovono nella scheda grafica, senza costo per la CPU
+  const clockU = { value: 0 };
+  const sway = (mat, glsl) => { mat.onBeforeCompile = (sh) => { sh.uniforms.uTime = clockU; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;').replace('#include <begin_vertex>', `#include <begin_vertex>\n{ vec3 o = instanceMatrix[3].xyz; float h = fract( sin( dot( o.xz, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );\n${glsl} }`); }; mat.customProgramCacheKey = () => glsl; return mat; };
   const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), s3 = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   // Istanze divise in settori: la scena disegna (e ombreggia) solo quelli inquadrati
   const inst = (geo, mat, list, shadow = true, cellSize = 230) => {
@@ -269,7 +275,9 @@ export function buildWorld(scene, renderer, track) {
   };
   const shirts = ['#f7f1e4', '#d2372c', '#f4c13d', '#1c8ba3', '#17305c', '#e8683a', '#2f7d4f', '#efb7a0'];
   const person = (mergeAll([[new THREE.BoxGeometry(0.44, 0.62, 0.3), '#ffffff'], [new THREE.OctahedronGeometry(0.17).translate(0, 0.46, 0), '#d9a47e']]));
-  inst(person, new THREE.MeshLambertMaterial({ vertexColors: true }), people.map((p) => ({ p, c: shirts[Math.floor(rand() * shirts.length)] })), false);
+  inst(person, sway(new THREE.MeshLambertMaterial({ vertexColors: true }), 'transformed.y += step( .45, h ) * max( 0., sin( uTime * ( 5. + h * 4. ) + h * 40. ) ) * .2; transformed.x += sin( uTime * 1.7 + h * 30. ) * .04;'), people.map((p) => ({ p, c: shirts[Math.floor(rand() * shirts.length)] })), false);
+
+  inst(new THREE.PlaneGeometry(2.3, 1.3, 8, 1).translate(1.2, 0, 0), sway(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), 'float q = position.x; transformed.z += sin( q * 2.6 - uTime * 7. + h * 6. ) * .16 * q; transformed.y += sin( q * 1.7 - uTime * 5. ) * .05 * q;'), flags, false);
 
   // ---------- Vegetazione ----------
   const spots = (count, test) => { const o = []; for (let k = 0; k < count * 30 && o.length < count; k++) { const x = (rand() - 0.5) * 2200, z = -1250 + rand() * 1650; const [d] = nearest(x, z); if (d < 34) continue; const y = ground(x, z); if (y < 0.6 || !test(x, y, z, d)) continue; o.push({ p: new THREE.Vector3(x, y - 0.3, z), d }); } return o; };
@@ -307,7 +315,7 @@ export function buildWorld(scene, renderer, track) {
     const near = rand() < 0.5, lat = near ? wall - 0.15 - rand() * 0.9 : HALF_WIDTH + 1.7 + rand() * (wall - HALF_WIDTH - 2), p = pointAt(T, (i + rand()) * T.ds, side * lat), q = 0.7 + rand() * (near ? 1.1 : 0.4);
     tufts[near && rand() < 0.3 ? (rand() < 0.75 ? 1 : 2) : 0].push({ p: new THREE.Vector3(p.x, p.y - 0.05, p.z), r: rand() * 6.28, s: new THREE.Vector3(q, q, q), c: ['#8fa350', '#7f9a45', '#a8a657'][Math.floor(rand() * 3)] });
   }
-  const tuftMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const tuftMat = sway(new THREE.MeshLambertMaterial({ vertexColors: true }), 'transformed.xz += position.y * .35 * vec2( sin( uTime * 2.1 + o.x * .3 ), cos( uTime * 1.7 + o.z * .3 ) );');
   const tuftCells = [null, [4.5, 0.25, 0.1], [2.6, 2.3, 0.9]].flatMap((f, i) => inst(tuftGeo(f), tuftMat, tufts[i], false, 60));
 
   // ---------- Borgo ----------
@@ -348,12 +356,15 @@ export function buildWorld(scene, renderer, track) {
     }
   }
 
+  let light = false;
   return {
     lights,
+    /** Per i dispositivi lenti: niente ciuffi d'erba e ombre a metà risoluzione. */
+    lighten() { if (light) return; light = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.map?.dispose(); sun.shadow.map = null; },
     setLights(k) { lights.forEach((l, i) => { l.material.emissiveIntensity = i < k ? 1.6 : 0; }); },
     update(time, focus) {
-      seaTime(time);
-      for (const t of tuftCells) t.visible = t.boundingSphere.center.distanceToSquared(focus) < 13000;
+      seaTime(time); clockU.value = time;
+      for (const t of tuftCells) t.visible = !light && t.boundingSphere.center.distanceToSquared(focus) < 13000;
       sun.target.position.copy(focus); sun.position.copy(focus).addScaledVector(SUN, 200);
     },
   };

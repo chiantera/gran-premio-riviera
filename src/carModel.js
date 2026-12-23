@@ -98,7 +98,10 @@ const under = (() => {
   g.putImageData(im, 0, 0);
   return { g: new THREE.PlaneGeometry(2.7, 6.3).rotateX(-Math.PI / 2), m: new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), color: '#08090c', transparent: true, opacity: 0.72, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }) };
 })();
-const glow = mergeGeometries([[0.86 + 0.113, 1.72, 1], [-0.86 - 0.113, 1.72, -1], [0.8 + 0.163, -1.72, 1], [-0.8 - 0.163, -1.72, -1]].map(([x, z, s]) => new THREE.RingGeometry(0.1, 0.195, 24).rotateY((s * Math.PI) / 2).translate(x, 0.36, z)));
+// Fiammata allo scarico durante il boost: chiara al centro, sfuma verso la coda
+const flame = (() => { const g = mergeGeometries([new THREE.ConeGeometry(0.075, 1.3, 12, 6, true), new THREE.ConeGeometry(0.04, 0.7, 10, 6, true).translate(0, -0.3, 0)]).rotateX(-Math.PI / 2).translate(0, 0.52, -3.2), z = g.attributes.position, c = []; for (let i = 0; i < z.count; i++) { const k = THREE.MathUtils.clamp((z.getZ(i) + 3.95) / 1.4, 0, 1); c.push(k * k * 0.75, k ** 3 * 0.3, k ** 6 * 0.45 + k * (1 - k) * 0.12); } g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); return g; })();
+const flameMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+const glow = mergeGeometries([[0.86 + 0.122, 1.72, 1], [-0.86 - 0.122, 1.72, -1], [0.8 + 0.172, -1.72, 1], [-0.8 - 0.172, -1.72, -1]].map(([x, z, s]) => new THREE.RingGeometry(0.1, 0.195, 24).rotateY((s * Math.PI) / 2).translate(x, 0.36, z)));
 
 export function makeCar({ name, main, accent, look = [0.05, 0.9, -0.55, 0.3] }, helmet, number = 1) {
   const M = main, A = accent, parts = [
@@ -139,6 +142,7 @@ export function makeCar({ name, main, accent, look = [0.05, 0.9, -0.55, 0.3] }, 
   chassis.add(decals(name.replace(/Scuderia | Racing| Corse/, ''), number, main, accent));
   const contact = new THREE.Mesh(under.g, under.m); contact.position.y = 0.012; contact.renderOrder = 1; root.add(contact);
   const discs = new THREE.Mesh(glow, new THREE.MeshBasicMaterial({ color: '#ff5a1c', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); root.add(discs); let heat = 0;
+  const jet = new THREE.Mesh(flame, flameMat); jet.visible = false; root.add(jet);
   const rain = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.14, 0.03), new THREE.MeshStandardMaterial({ color: '#4a0d08', emissive: '#ff2a12', emissiveIntensity: 0.4 }));
   rain.position.set(0, 0.36, -2.4); chassis.add(rain);
   const wheels = [[0.86, 1.72, FRONT], [-0.86, 1.72, FRONT], [0.8, -1.72, REAR], [-0.8, -1.72, REAR]].map(([x, z, g], i) => {
@@ -161,6 +165,7 @@ export function makeCar({ name, main, accent, look = [0.05, 0.9, -0.55, 0.3] }, 
       chassis.rotation.set(pitch, 0, -roll + Math.sin(time * 53) * shake * 0.4 * sp);
       for (const w of wheels) { w.m.rotation.x = spin; if (w.front) w.steer.rotation.y = -car.steer * THREE.MathUtils.lerp(0.36, 0.1, sp); }
       heat = THREE.MathUtils.clamp(heat + (car.input.brake * sp * 1.5 - 0.55) * dt, 0, 1); discs.visible = heat > 0.02; discs.material.opacity = heat ** 1.5;
+      jet.visible = car.boosting; if (jet.visible) { const k = 0.75 + 0.3 * Math.sin(time * 90 + car.x) + 0.15 * Math.sin(time * 217); jet.scale.set(1, 1, k); jet.position.z = 2.45 * (k - 1); }
       rain.material.emissiveIntensity = car.input.brake > 0.1 ? 5 : car.energy < 0.99 && !car.boosting && car.input.throttle < 0.1 ? 1.5 : 0.3;
     },
   };

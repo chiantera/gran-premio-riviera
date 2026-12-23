@@ -24,5 +24,5 @@ Le tre difficoltà (Principiante, Media, Pro) sono le schede `DIFFICULTIES` in `
 
 - `src/track.js` tracciato (modifica `POINTS`), traiettoria ideale, velocità in curva
 - `src/sim.js` fisica, avversari, contatti, regole di gara
-- `src/world.js`, `src/carModel.js`, `src/effects.js` grafica
+- `src/sky.js` cielo, foschia e mare; `src/world.js` paesaggio; `src/carModel.js` auto e livree; `src/effects.js` fumo e scintille
 - `src/hud.js`, `src/input.js`, `src/audio.js`, `src/main.js` interfaccia e ciclo di gioco
