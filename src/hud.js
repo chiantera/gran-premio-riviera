@@ -16,7 +16,9 @@ export class Hud {
   hint(t) { if (t !== this.ht) $('hint').textContent = this.ht = t; }
 
   update(race, dt, best) {
-    const p = race.player; this.drawDial(p);
+    const p = race.player, touch = document.documentElement.classList.contains('touch');
+    if (!touch) this.drawDial(p);
+    else { $('speed').firstChild.textContent = Math.round(Math.abs(p.speed) * 3.6); $('padPedals').style.setProperty('--e', p.energy.toFixed(3)); }
     this.tick -= dt; if (this.tick > 0) return; this.tick = 0.1;
     const pos = race.standings.indexOf(p) + 1;
     $('pos').textContent = pos; $('roundel').className = pos === 1 ? 'p1' : '';
@@ -27,9 +29,9 @@ export class Hud {
       const gap = c === p ? '' : c.finished !== null ? 'arrivo' : ((p.progress - c.progress) / Math.max(25, (c.progress > p.progress ? p : c).speed));
       return `<li class="${c === p ? 'me' : ''}" style="--m:${c.driver.team.main}"><b>${i + 1}</b><i></i><span>${c.driver.name}</span><span>${typeof gap === 'number' ? (race.running ? (gap > 0 ? '+' : '−') + Math.abs(gap).toFixed(1) : '') : gap}</span></li>`;
     }).join('');
-    const g = this.map; g.clearRect(0, 0, 360, 360); g.lineJoin = 'round';
-    g.strokeStyle = 'rgba(23,48,92,.8)'; g.lineWidth = 15; g.stroke(this.path); g.strokeStyle = '#f7f1e4'; g.lineWidth = 7; g.stroke(this.path);
-    for (const c of [...race.cars].sort((a, b) => a.isPlayer - b.isPlayer)) { const [x, y] = this.to(c.x, c.z); g.beginPath(); g.arc(x, y, c === p ? 12 : 8, 0, 7); g.fillStyle = c.driver.team.main; g.fill(); g.lineWidth = c === p ? 5 : 2.5; g.strokeStyle = c === p ? '#f4c13d' : '#17305c'; g.stroke(); }
+    const g = this.map; g.clearRect(0, 0, 360, 360); g.lineJoin = 'round'; const w = touch ? 1.7 : 1; // sul telefono la mappa è piccola: tratto più spesso
+    g.strokeStyle = 'rgba(23,48,92,.8)'; g.lineWidth = 15 * w; g.stroke(this.path); g.strokeStyle = '#f7f1e4'; g.lineWidth = 7 * w; g.stroke(this.path);
+    for (const c of [...race.cars].sort((a, b) => a.isPlayer - b.isPlayer)) { const [x, y] = this.to(c.x, c.z); g.beginPath(); g.arc(x, y, (c === p ? 12 : 8) * w, 0, 7); g.fillStyle = c.driver.team.main; g.fill(); g.lineWidth = c === p ? 5 : 2.5; g.strokeStyle = c === p ? '#f4c13d' : '#17305c'; g.stroke(); }
   }
 
   drawDial(p) {

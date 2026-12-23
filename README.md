@@ -14,6 +14,9 @@ Gioco di corse 3D in stile Formula 1, nel browser. Three.js + Vite; modelli, cir
 | Visuale / guarda dietro | C / B |
 | Torna in pista | R |
 | Audio / pausa | M / Esc o P |
+| Schermo intero | F, o il pulsante in alto |
+
+Sul telefono: ◀ ▶ a sinistra, Freno, Gas e Boost a destra. Boost tiene giù anche il gas, e il pollice può scivolare da un pulsante all'altro senza staccarsi. L'anello attorno a Boost è la carica rimasta. In orizzontale si vede più pista.
 
 Le tre difficoltà (Principiante, Media, Pro) sono le schede `DIFFICULTIES` in `src/track.js`: aderenza, freni, potenza e margini degli aiuti, con una spiegazione per ogni numero.
 

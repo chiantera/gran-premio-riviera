@@ -3,6 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="GP Riviera">
   <title>Gran Premio della Riviera</title>
   <meta name="claude:search" content="Gioco di corse 3D in stile Formula 1 nel browser. Si guida una monoposto contro nove avversari su un circuito costiero, con boost, scia, giri cronometrati e classifica. Grafica low poly nel tardo pomeriggio, comandi da tastiera, gamepad o touch.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23f7f1e4' stroke='%2317305c' stroke-width='2'/%3E%3Cpath d='M11 9h11v4h-7v2h6v4h-6v5h-4z' fill='%23d2372c'/%3E%3C/svg%3E">
@@ -19,24 +22,40 @@
     <canvas id="dial" width="520" height="520"></canvas>
     <div id="msg" role="status"></div>
     <div id="hint"></div>
+    <div id="speed"><b>0</b> km/h</div>
     <div id="touch">
-      <button data-k="left" aria-label="Sinistra">◀</button><button data-k="right" aria-label="Destra">▶</button>
-      <button data-k="boost">Boost</button><button data-k="brake">Freno</button><button data-k="gas">Gas</button>
-      <button data-k="pause" aria-label="Pausa">Ⅱ</button>
+      <div class="pad" id="padSteer">
+        <button type="button" tabindex="-1" data-k="left" aria-label="Sinistra"><svg viewBox="0 0 24 24"><path d="M16 4 6 12l10 8z"/></svg></button>
+        <button type="button" tabindex="-1" data-k="right" aria-label="Destra"><svg viewBox="0 0 24 24"><path d="m8 4 10 8L8 20z"/></svg></button>
+      </div>
+      <div class="pad" id="padPedals">
+        <button type="button" tabindex="-1" data-k="boost">Boost</button><button type="button" tabindex="-1" data-k="brake">Freno</button><button type="button" tabindex="-1" data-k="gas">Gas</button>
+      </div>
+      <div id="tools">
+        <button type="button" data-a="camera" aria-label="Cambia visuale"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4" fill="var(--sail)"/></svg></button>
+        <button type="button" class="fs" aria-label="Schermo intero" hidden><svg viewBox="0 0 24 24"><path d="M3 3h7v3H6v4H3zM14 3h7v7h-3V6h-4zM3 14h3v4h4v3H3zM18 14h3v7h-7v-3h4z"/></svg></button>
+        <button type="button" data-a="pause" aria-label="Pausa"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+      </div>
+      <button type="button" data-a="reset" id="rejoin" hidden>Torna in pista</button>
     </div>
   </div>
 
   <main id="menu">
+    <div id="topbar">
+      <p id="rotate"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>Gira il telefono, vedi più pista</p>
+      <button type="button" class="fs" aria-label="Schermo intero" hidden><svg viewBox="0 0 24 24"><path d="M3 3h7v3H6v4H3zM14 3h7v7h-3V6h-4zM3 14h3v4h4v3H3zM18 14h3v7h-7v-3h4z"/></svg></button>
+    </div>
     <form id="setup">
       <h1>Gran Premio della Riviera</h1>
       <p id="record"></p>
-      <fieldset><legend>Scuderia</legend><div id="teams"></div></fieldset>
+      <fieldset><legend>Scuderia<span id="teamName"></span></legend><div id="teams"></div></fieldset>
       <fieldset class="seg"><legend>Difficoltà</legend>
         <label><input type="radio" name="difficulty" value="0"><span>Principiante</span></label>
         <label><input type="radio" name="difficulty" value="1" checked><span>Media</span></label>
         <label><input type="radio" name="difficulty" value="2"><span>Pro</span></label>
         <p id="diffNote"></p>
       </fieldset>
+      <details id="more" open><summary><span>Altre opzioni</span><span id="moreNow"></span></summary><div>
       <fieldset class="seg"><legend>Avversari</legend>
         <label><input type="radio" name="level" value="0"><span>Tranquilli</span></label>
         <label><input type="radio" name="level" value="1" checked><span>Decisi</span></label>
@@ -50,8 +69,10 @@
       </fieldset>
       <label class="check"><input type="checkbox" name="assist" checked><span>Frenata assistita, con avversari più lenti</span></label>
       <label class="check"><input type="checkbox" name="steerAssist" checked><span>Guida assistita: l’auto segue la strada quando giri</span></label>
+      </div></details>
+      <p id="iosTip" hidden>Per lo schermo intero su iPhone: tocca Condividi, poi «Aggiungi alla schermata Home».</p>
       <button class="go" type="submit">Vai in griglia</button>
-      <p class="keys"><kbd>W A S D</kbd> o frecce per guidare, <kbd>Spazio</kbd> boost, <kbd>C</kbd> visuale, <kbd>R</kbd> torna in pista, <kbd>M</kbd> audio, <kbd>Esc</kbd> pausa. Funziona anche con il gamepad.</p>
+      <p class="keys"><kbd>W A S D</kbd> o frecce per guidare, <kbd>Spazio</kbd> boost, <kbd>C</kbd> visuale, <kbd>R</kbd> torna in pista, <kbd>M</kbd> audio, <kbd>F</kbd> schermo intero, <kbd>Esc</kbd> pausa. Funziona anche con il gamepad.</p>
     </form>
   </main>
 

@@ -1,14 +1,14 @@
-:root { --ink:#17305c; --sail:#f7f1e4; --sun:#f4c13d; --red:#d2372c; --sea:#1c7f96; --edge:max(20px, env(safe-area-inset-left)); }
+:root { --ink:#17305c; --sail:#f7f1e4; --sun:#f4c13d; --red:#d2372c; --sea:#1c7f96; --edge:max(20px, env(safe-area-inset-left)); --edgeR:max(20px, env(safe-area-inset-right)); --low:max(20px, env(safe-area-inset-bottom)); --b:clamp(60px, min(20vw,23vh), 92px); }
 * { box-sizing:border-box; margin:0; }
 [hidden] { display:none !important; }
-html,body { height:100%; overflow:hidden; background:#8fc3cf; color:var(--ink); font:500 16px/1.4 "Saira Semi Condensed",sans-serif; -webkit-user-select:none; user-select:none; }
+html,body { height:100%; overflow:hidden; background:#8fc3cf; color:var(--ink); font:500 16px/1.4 "Saira Semi Condensed",sans-serif; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; -webkit-text-size-adjust:100%; }
 button,input { font:inherit; color:inherit; }
 :focus-visible { outline:3px solid var(--sun); outline-offset:3px; }
 #scene { position:fixed; inset:0; width:100%; height:100%; display:block; }
 
 /* Menu: un manifesto affisso sul bordo della scena */
 #menu { position:fixed; inset:0; display:flex; overflow:auto; pointer-events:none; }
-#setup { pointer-events:auto; margin:auto 0; width:min(460px,100%); min-height:100%; padding:24px 36px 20px max(36px, env(safe-area-inset-left)); background:var(--sail); display:flex; flex-direction:column; justify-content:center; gap:16px; }
+#setup { pointer-events:auto; margin:auto 0; width:min(460px,100%); min-height:100%; padding:20px 36px 14px max(36px, env(safe-area-inset-left)); background:var(--sail); display:flex; flex-direction:column; justify-content:center; gap:14px; }
 h1 { font:400 clamp(36px,11vw,46px)/.98 "Bowlby One",sans-serif; color:var(--red); letter-spacing:-.015em; text-wrap:balance; }
 fieldset { border:0; padding:0; min-width:0; }
 legend { font-weight:600; margin-bottom:8px; padding:0; }
@@ -32,8 +32,17 @@ label:has(:focus-visible) { outline:3px solid var(--sun); outline-offset:2px; }
 .go:hover { background:#b52a20; }
 .alt { background:none; border:2px solid var(--ink); padding:10px 20px; font-weight:600; cursor:pointer; }
 .alt:hover { background:#17305c12; }
+#more>div { display:grid; gap:12px; } summary,#teamName { display:none; }
+#setup .go { position:sticky; bottom:0; }
 .keys { font-size:14px; line-height:1.75; }
 kbd { font:600 13px "Saira Semi Condensed",sans-serif; background:var(--sun); padding:1px 6px; }
+
+#menu { z-index:1; }
+#topbar { position:absolute; top:max(14px, env(safe-area-inset-top)); right:var(--edgeR); display:flex; align-items:center; gap:10px; pointer-events:auto; }
+#topbar .fs { width:46px; height:46px; flex:none; border:0; border-radius:50%; background:#f7f1e4d9; display:grid; place-items:center; cursor:pointer; }
+#topbar .fs svg { width:22px; fill:currentColor; }
+#rotate { display:none; } #iosTip { font-size:15px; }
+@keyframes turn { 0%,35% { transform:none; } 65%,100% { transform:rotate(-90deg); } }
 
 /* In gara */
 #hud { position:fixed; inset:0; pointer-events:none; font-variant-numeric:tabular-nums; }
@@ -47,17 +56,18 @@ kbd { font:600 13px "Saira Semi Condensed",sans-serif; background:var(--sun); pa
 #tower li b { text-align:right; font-weight:600; }
 #tower li i { height:14px; background:var(--m); }
 #tower li.me { background:var(--sail); color:var(--ink); font-weight:700; }
-#times { right:var(--edge); top:20px; display:grid; grid-template-columns:auto auto; gap:0 16px; background:#17305ccc; color:var(--sail); padding:10px 16px; font-size:16px; }
+#times { right:var(--edgeR); top:20px; display:grid; grid-template-columns:auto auto; gap:0 16px; background:#17305ccc; color:var(--sail); padding:10px 16px; font-size:16px; }
 #times dd { text-align:right; font-weight:600; min-width:68px; }
 #tCur { font-size:24px; line-height:1.1; } #times dt:first-child { align-self:end; }
 #map { left:var(--edge); bottom:20px; width:180px; height:180px; }
-#dial { right:var(--edge); bottom:16px; width:min(250px,34vh); height:min(250px,34vh); }
+#dial { right:var(--edgeR); bottom:16px; width:min(250px,34vh); height:min(250px,34vh); }
 #msg { left:50%; top:20%; transform:translate(-50%,0); font:400 clamp(30px,5vw,60px)/1.05 "Bowlby One",sans-serif; color:var(--sail); text-align:center; text-shadow:0 3px 0 var(--ink),0 0 24px #0d1d3a80; opacity:0; transition:opacity .25s; width:90vw; }
 #msg.on { opacity:1; }
 #hint { left:50%; bottom:26px; transform:translateX(-50%); color:#fff; font-weight:600; text-shadow:0 1px 8px #0d1d3a; text-align:center; }
-#touch { display:none; inset:0; }
+#touch,#speed { display:none; }
 
-#sheet { position:fixed; inset:0; display:grid; place-items:center; padding:20px; overflow:auto; background:#17305c59; }
+#sheet { position:fixed; inset:0; display:flex; padding:20px; overflow:auto; background:#17305c59; }
+#sheet .card { margin:auto; }
 .card { background:var(--sail); padding:32px 36px; width:min(520px,100%); display:grid; gap:14px; }
 h2 { font:400 40px/1 "Bowlby One",sans-serif; color:var(--red); }
 #results { list-style:none; padding:0; font-variant-numeric:tabular-nums; }
@@ -67,26 +77,61 @@ h2 { font:400 40px/1 "Bowlby One",sans-serif; color:var(--red); }
 #results li.me { background:var(--ink); color:var(--sail); }
 .row { display:flex; flex-wrap:wrap; gap:12px; }
 
-@media (pointer:coarse) {
-  #touch { display:block; }
-  #touch button { position:absolute; pointer-events:auto; touch-action:none; border:0; border-radius:50%; width:76px; height:76px; background:#f7f1e4c0; font-weight:700; font-size:16px; }
-  #touch button.down { background:var(--sun); }
-  [data-k=left] { left:var(--edge); bottom:24px; } [data-k=right] { left:calc(var(--edge) + 92px); bottom:24px; }
-  [data-k=gas] { right:var(--edge); bottom:24px; } [data-k=brake] { right:calc(var(--edge) + 90px); bottom:24px; } [data-k=boost] { right:var(--edge); bottom:112px; }
-  #touch [data-k=pause] { left:50%; top:14px; margin-left:-24px; width:48px; height:48px; }
-  #map,#hint,.keys { display:none; }
-  #dial { left:50%; right:auto; transform:translateX(-50%); bottom:8px; width:min(150px,26vh); height:min(150px,26vh); }
-}
+/* Comandi touch */
+.touch #touch { display:block; inset:0; }
+.touch #dial,.touch .keys { display:none; }
+#touch button { pointer-events:auto; border:0; background:#f7f1e4d9; color:var(--ink); font-weight:700; display:grid; place-items:center; }
+#touch svg { fill:currentColor; }
+.pad { position:absolute; bottom:calc(var(--low) - 16px); padding:16px; display:grid; gap:8px; grid-template-columns:var(--b) var(--b); grid-auto-rows:var(--b); pointer-events:auto; touch-action:none; }
+.pad button { border-radius:50%; font-size:calc(var(--b)*.23); padding:0; }
+.pad svg { width:46%; }
+#touch .pad button.down { background:var(--sun); }
+#padSteer { left:calc(var(--edge) - 16px); }
+#padPedals { right:calc(var(--edgeR) - 16px); grid-template-areas:". boost" "brake gas"; }
+[data-k=boost] { grid-area:boost; } [data-k=brake] { grid-area:brake; } [data-k=gas] { grid-area:gas; }
+/* L'anello del boost è la carica rimasta */
+#touch [data-k=boost] { background:radial-gradient(circle closest-side,var(--sail) 80%,#0000 82%),conic-gradient(var(--sun) calc(var(--e,1)*360deg),#17305c 0); }
+#touch .pad [data-k=boost].down { background:radial-gradient(circle closest-side,var(--sun) 80%,#0000 82%),conic-gradient(#fff calc(var(--e,1)*360deg),#17305c 0); }
+#tools { position:absolute; display:flex; gap:10px; left:50%; top:14px; transform:translateX(-50%); }
+#tools button { width:46px; height:46px; border-radius:50%; } #tools svg { width:22px; }
+#touch #rejoin { position:absolute; left:50%; bottom:var(--low); transform:translateX(-50%); padding:14px 20px; background:var(--sun); white-space:nowrap; }
+.touch #speed { display:block; left:calc(var(--edge) + 72px); top:42px; color:#fff; font-weight:600; font-size:16px; line-height:1; text-shadow:0 1px 8px #0d1d3ab0; }
+#speed b { font:400 28px/1 "Bowlby One",sans-serif; }
+.touch #map { top:88px; bottom:auto; width:min(116px,29vh); height:min(116px,29vh); background:#17305c99; }
+.touch #hint { bottom:auto; top:30%; width:80vw; font-size:18px; }
+
 @media (max-width:760px),(max-height:520px) {
-  #setup { padding:24px; gap:16px; }
-  #roundel { width:60px; height:60px; font-size:32px; } #lap { left:calc(var(--edge) + 72px); top:30px; font-size:20px; }
-  #tower { display:none; } #times { padding:6px 10px; font-size:14px; } #tCur { font-size:18px; }
-  #map { width:120px; height:120px; }
+  #roundel { top:16px; width:60px; height:60px; font-size:32px; } #lap { left:calc(var(--edge) + 72px); top:14px; font-size:18px; }
+  #tower { display:none; } #times { top:16px; padding:6px 10px; font-size:14px; } #tCur { font-size:18px; }
+  .card { padding:22px; gap:10px; } h2 { font-size:32px; }
+
+  /* Pagina iniziale: scuderia, difficoltà e partenza subito; il resto è ripiegato */
+  #menu { pointer-events:auto; touch-action:pan-y; overscroll-behavior:contain; }
+  #setup { font-size:17px; padding:20px 20px 0; gap:14px; justify-content:flex-start; }
+  #setup h1 { font-size:clamp(30px,9.6vw,42px); }
+  legend { margin-bottom:6px; } #teamName { display:inline; font-weight:500; } #teamName::before { content:": "; }
+  #teams { display:flex; justify-content:space-between; }
+  #teams label { padding:3px; gap:0; font-size:0; } #teams i { width:46px; height:46px; }
+  #teams label:has(:checked) { background:none; box-shadow:0 0 0 3px var(--ink); }
+  .seg span { padding:10px 4px; } .check { padding:6px 0; } .check input { width:24px; height:24px; }
+  summary { display:flex; flex-wrap:wrap; column-gap:10px; padding:8px 0; cursor:pointer; list-style:none; } summary::-webkit-details-marker { display:none; }
+  summary span:first-child { font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+  #more[open] summary { margin-bottom:8px; }
+  #setup .go { position:sticky; bottom:0; margin:0 -20px; padding:18px 20px calc(16px + env(safe-area-inset-bottom)); font-size:23px; flex:none; }
 }
-@media (max-width:760px) { #setup { min-height:0; margin:auto 0 0; } #menu { padding-top:34vh; } }
-@media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
-@media (pointer:coarse) and (orientation:portrait) {
-  #dial { left:var(--edge); transform:none; bottom:116px; width:130px; height:130px; }
-  #touch [data-k=pause] { left:var(--edge); margin:0; top:92px; }
-  #touch button { width:70px; height:70px; } [data-k=right] { left:calc(var(--edge) + 80px); } [data-k=brake] { right:calc(var(--edge) + 80px); }
+@media (max-width:760px) and (orientation:portrait) {
+  #menu { padding-top:clamp(124px, 100vh - 494px, 260px); } #setup { gap:11px; } #topbar { left:var(--edge); justify-content:flex-end; }
+  .touch #rotate { display:flex; align-items:center; gap:10px; flex:1; min-height:46px; padding:6px 14px 6px 10px; background:var(--ink); color:var(--sail); font-weight:600; line-height:1.2; }
+  #rotate svg { width:28px; flex:none; fill:none; stroke:var(--sun); stroke-width:2.4; animation:turn 2.4s ease-in-out infinite alternate; } #setup { width:100%; min-height:0; margin:auto 0 0; }
+  .touch #tools { left:auto; right:var(--edgeR); top:106px; transform:none; }
+  #touch #rejoin { bottom:calc(var(--low) + var(--b)*2 + 40px); }
+  .touch #msg { top:35%; } .touch #hint { top:44%; }
 }
+@media (max-height:520px) and (orientation:landscape) {
+  #setup { width:min(460px,60vw); padding:14px 20px 0 var(--edge); gap:10px; font-size:16px; }
+  #setup h1 { font-size:min(27px,3.5vw); } #record { display:none; }
+  #setup .go { margin:auto -20px 0 calc(var(--edge)*-1); padding-block:14px 12px; }
+  #teams i { width:38px; height:38px; } #teams { justify-content:flex-start; gap:12px; }
+  #results { columns:2; } #results li { break-inside:avoid; } #sheet .card { width:min(640px,100%); }
+}
+@media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
