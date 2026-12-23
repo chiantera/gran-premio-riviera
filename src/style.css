@@ -46,6 +46,7 @@ kbd { font:600 13px "Saira Semi Condensed",sans-serif; background:var(--sun); pa
 
 /* In gara */
 #hud { position:fixed; inset:0; pointer-events:none; font-variant-numeric:tabular-nums; }
+#hud::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 50% 46%, transparent 58%, rgb(12 20 40 / .34)); }
 #hud > * { position:absolute; }
 #roundel { left:var(--edge); top:20px; width:92px; height:92px; border-radius:50%; background:var(--sail); display:grid; place-items:center; font:400 50px/1 "Bowlby One",sans-serif; }
 #roundel.p1 { background:var(--sun); }

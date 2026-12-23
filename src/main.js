@@ -225,9 +225,9 @@ function cameraRig(dt) {
   camera.lookAt(L); camera.updateProjectionMatrix();
 }
 
-// Se il frame rate scende, riduce la risoluzione invece della fluidità
+// Se il frame rate scende, riduce risoluzione e dettagli invece della fluidità
 let slow = 0, frames = 0;
-function adapt(dt) { frames++; slow += dt; if (slow < 2) return; const f = frames / slow; slow = frames = 0; if (document.hidden) return; if (f < 45 && ratio > 0.7) { ratio = Math.max(0.7, ratio * 0.82); resize(); } }
+function adapt(dt) { frames++; slow += dt; if (slow < 2) return; const f = frames / slow; slow = frames = 0; if (document.hidden) return; if (f < 45 && ratio < 1.2) world.lighten(); if (f < 45 && ratio > 0.7) { ratio = Math.max(0.7, ratio * 0.82); resize(); } }
 
 function update(dt) {
   if (!paused) {
@@ -245,4 +245,4 @@ function update(dt) {
 restore(); chooseDifficulty(opts().difficulty); begin(true); resize(); addEventListener('resize', resize);
 let last = performance.now();
 renderer.setAnimationLoop((now) => { const dt = clamp((now - last) / 1000, 0.0005, 0.1); last = now; adapt(dt); update(dt); renderer.render(scene, camera); });
-if (import.meta.env.DEV) window.__gp = { get race() { return race; }, get state() { return state; }, input, renderer, camera, scene, track, update, render: () => renderer.render(scene, camera), setView: (v) => { view = v; } };
+if (import.meta.env.DEV) window.__gp = { world, get race() { return race; }, get state() { return state; }, input, renderer, camera, scene, track, update, render: () => renderer.render(scene, camera), setView: (v) => { view = v; } };
