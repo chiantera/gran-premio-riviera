@@ -8,6 +8,8 @@ export class Input {
     const act = { KeyC: 'camera', KeyR: 'reset', KeyM: 'mute', KeyF: 'full', Escape: 'pause', KeyP: 'pause' };
     addEventListener('keydown', (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      // In attesa sulla griglia Invio e Spazio devono poter premere il pulsante a fuoco
+      if (this.waiting && /^(Enter|Space)$/.test(e.code)) { if (!e.target.closest?.('button')) onAction('go'); return; }
       if (KEYS[e.code]) { this.k[KEYS[e.code]] = true; if (this.capture) e.preventDefault(); }
       else if (act[e.code] && !e.repeat) onAction(act[e.code]);
     });
@@ -35,6 +37,7 @@ export class Input {
     if (this.t.boost && !this.t.brake) this.t.gas = true;
     for (const b of document.querySelectorAll('.pad button')) b.classList.toggle('down', !!this.t[b.dataset.k]);
   }
+  get wantsGo() { return !!(this.k.gas || this.t.gas || this.k.boost || this.gp?.gas > 0.5 || this.gp?.boost); }
   poll() {
     const g = [...(navigator.getGamepads?.() ?? [])].find((p) => p?.connected);
     if (!g) { this.gp = null; return; }

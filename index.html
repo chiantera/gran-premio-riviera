@@ -23,6 +23,11 @@
     <div id="msg" role="status"></div>
     <div id="hint"></div>
     <div id="speed"><b>0</b> km/h</div>
+    <div id="welcome" hidden>
+      <h1>Gran Premio della Riviera</h1>
+      <p class="rotate"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>Gira il telefono, vedi più pista</p>
+      <div class="row"><button type="button" class="go" id="btnGo">Parti</button><button type="button" class="alt" id="btnOpts">Auto e opzioni</button></div>
+    </div>
     <div id="touch">
       <div class="pad" id="padSteer">
         <button type="button" tabindex="-1" data-k="left" aria-label="Sinistra"><svg viewBox="0 0 24 24"><path d="M16 4 6 12l10 8z"/></svg></button>
@@ -40,9 +45,9 @@
     </div>
   </div>
 
-  <main id="menu">
+  <main id="menu" hidden>
     <div id="topbar">
-      <p id="rotate"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>Gira il telefono, vedi più pista</p>
+      <p class="rotate"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/></svg>Gira il telefono, vedi più pista</p>
       <button type="button" class="fs" aria-label="Schermo intero" hidden><svg viewBox="0 0 24 24"><path d="M3 3h7v3H6v4H3zM14 3h7v7h-3V6h-4zM3 14h3v4h4v3H3zM18 14h3v7h-7v-3h4z"/></svg></button>
     </div>
     <form id="setup">
@@ -50,15 +55,15 @@
       <p id="record"></p>
       <fieldset><legend>Scuderia<span id="teamName"></span></legend><div id="teams"></div></fieldset>
       <fieldset class="seg"><legend>Difficoltà</legend>
-        <label><input type="radio" name="difficulty" value="0"><span>Principiante</span></label>
-        <label><input type="radio" name="difficulty" value="1" checked><span>Media</span></label>
+        <label><input type="radio" name="difficulty" value="0" checked><span>Principiante</span></label>
+        <label><input type="radio" name="difficulty" value="1"><span>Media</span></label>
         <label><input type="radio" name="difficulty" value="2"><span>Pro</span></label>
         <p id="diffNote"></p>
       </fieldset>
       <details id="more" open><summary><span>Altre opzioni</span><span id="moreNow"></span></summary><div>
       <fieldset class="seg"><legend>Avversari</legend>
-        <label><input type="radio" name="level" value="0"><span>Tranquilli</span></label>
-        <label><input type="radio" name="level" value="1" checked><span>Decisi</span></label>
+        <label><input type="radio" name="level" value="0" checked><span>Tranquilli</span></label>
+        <label><input type="radio" name="level" value="1"><span>Decisi</span></label>
         <label><input type="radio" name="level" value="2"><span>Spietati</span></label>
       </fieldset>
       <fieldset class="seg"><legend>Giri</legend>

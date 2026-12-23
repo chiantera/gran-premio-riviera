@@ -26,7 +26,7 @@ const store = { get(k) { try { return localStorage.getItem(k); } catch { return 
 
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas: $('scene'), antialias: true, powerPreference: 'high-performance' }); }
-catch (e) { $('setup').innerHTML = '<h1>Serve WebGL</h1><p>Questo browser non riesce ad avviare la grafica 3D. Attiva l’accelerazione hardware nelle impostazioni o prova con un altro browser.</p>'; throw e; }
+catch (e) { $('menu').hidden = false; $('setup').innerHTML = '<h1>Serve WebGL</h1><p>Questo browser non riesce ad avviare la grafica 3D. Attiva l’accelerazione hardware nelle impostazioni o prova con un altro browser.</p>'; throw e; }
 await Promise.all([document.fonts.load('40px "Bowlby One"'), document.fonts.load('600 20px "Saira Semi Condensed"')]).catch(() => {});
 
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -56,10 +56,10 @@ function placeMenuView() {
   camera.updateProjectionMatrix();
 }
 
-let state = 'menu', race, models = [], clock = 0, seq = 0, lit = 0, goAt = 0, view = 0, paused = false, camH = 0, lastImpact = 0, lastLap = 0, resultsAt = 0, sheetMode = '';
+let state = 'menu', race, models = [], clock = 0, seq = 0, lit = 0, goAt = 0, view = 1, paused = false, camH = 0, lastImpact = 0, lastLap = 0, resultsAt = 0, sheetMode = '';
 const NOTES = ['Molta aderenza, motore più dolce, erba che perdona.', 'L’equilibrio di partenza fra aderenza e potenza.', 'Poca aderenza, più potenza. Frenare in curva fa scivolare. Aiuti spenti.'];
 // Un record per difficoltà: con auto diverse i tempi non sono confrontabili
-let difficulty = 1, best = null;
+let difficulty = 0, best = null;
 const bestKey = () => (difficulty === 1 ? 'gpr-best' : `gpr-best-${difficulty}`);
 const input = new Input(action);
 const form = $('setup'), opts = () => { const d = new FormData(form); return { team: +d.get('team'), difficulty: +d.get('difficulty'), level: +d.get('level'), laps: +d.get('laps'), assist: d.has('assist'), steerAssist: d.has('steerAssist') }; };
@@ -88,13 +88,19 @@ function setup() {
   fx.clear(); world.setLights(0);
 }
 
-function begin() {
-  setup(); state = 'grid'; seq = 0; lit = 0; goAt = 0; lastLap = 0; resultsAt = 0; lastImpact = 0; paused = false; camH = race.player.h;
+/** Schiera le auto. Con wait la griglia resta ferma finché il giocatore non dà gas: è così che si apre il sito. */
+function begin(wait = false) {
+  setup(); state = 'wait'; seq = 0; lit = 0; goAt = 0; lastLap = 0; resultsAt = 0; lastImpact = 0; paused = false; camH = race.player.h;
   input.capture = true; input.steer = 0; input.clear();
-  $('menu').hidden = true; closeSheet(); hud.show(true); hud.hint(touch() ? (innerHeight > innerWidth ? 'Gira il telefono: in orizzontale vedi più pista' : 'Tieni premuto Gas quando si spengono le luci') : 'Accelera con W o freccia su quando si spengono le luci'); sound.start(); placeMenuView();
-  document.activeElement?.blur();
+  $('menu').hidden = true; closeSheet(); hud.show(true); $('welcome').hidden = !wait; input.waiting = wait; hud.hint(''); placeMenuView();
+  document.activeElement?.blur(); if (!wait) go();
 }
-function toMenu() { state = 'menu'; input.capture = false; paused = false; closeSheet(); hud.show(false); $('menu').hidden = false; setup(); placeMenuView(); intro(); }
+function go() {
+  if (state !== 'wait') return;
+  state = 'grid'; input.waiting = false; $('welcome').hidden = true; document.activeElement?.blur();
+  hud.hint(touch() ? (innerHeight > innerWidth ? 'Gira il telefono: in orizzontale vedi più pista' : 'Tieni premuto Gas quando si spengono le luci') : 'Accelera con W o freccia su quando si spengono le luci'); sound.start();
+}
+function toMenu() { state = 'menu'; input.waiting = false; input.capture = false; paused = false; closeSheet(); hud.show(false); $('menu').hidden = false; setup(); placeMenuView(); intro(); }
 
 function openSheet(mode, title, text, a) { sheetMode = mode; $('sheetTitle').textContent = title; $('sheetText').textContent = text; $('btnA').textContent = a; $('results').innerHTML = ''; $('sheet').hidden = false; $('btnA').focus(); }
 function closeSheet() { $('sheet').hidden = true; sheetMode = ''; }
@@ -109,7 +115,9 @@ form.addEventListener('change', (e) => {
 const fold = () => { $('more').open = !COMPACT.matches; };
 fold(); COMPACT.addEventListener('change', fold);
 $('btnA').addEventListener('click', () => (sheetMode === 'pause' ? pause(false) : begin()));
-$('btnB').addEventListener('click', toMenu);
+$('btnB').addEventListener('click', toMenu); $('btnOpts').addEventListener('click', toMenu); $('btnGo').addEventListener('click', go);
+// I browser concedono l'audio solo dopo un gesto: su iPhone conta quando il dito si alza
+for (const n of ['keydown', 'pointerup', 'touchend']) addEventListener(n, () => { if (state !== 'menu' && sound.ctx?.state !== 'running') sound.start(); });
 /** Schermo intero, e dove il browser lo consente anche orizzontale. Su iPhone non esiste per le pagine web. */
 const fsOn = () => document.fullscreenElement ?? document.webkitFullscreenElement;
 const fsAble = !!(document.fullscreenEnabled ?? document.webkitFullscreenEnabled);
@@ -126,6 +134,8 @@ $('iosTip').hidden = fsAble || !/iPhone|iPod/.test(navigator.userAgent) || !!nav
 function action(a) {
   if (a === 'full') return void fullscreen();
   if (state === 'menu') return;
+  if (a === 'go') return go();
+  if (state === 'wait' && a === 'pause') return toMenu();
   if (a === 'pause') pause(!paused);
   else if (a === 'blur') pause(true);
   else if (paused) return;
@@ -196,9 +206,10 @@ function cameraRig(dt) {
     L.set(p.x + V.x * 9, p.y + 0.75 + slope * 9 * (back ? -1 : 1), p.z + V.z * 9); camera.fov = 58 + sp * 17 + (p.boosting ? 4 : 0);
   } else {
     const h = p.h + back; V.set(Math.sin(h), 0, Math.cos(h));
-    const f = view === 1 ? -0.55 : 1.9, y = view === 1 ? 1.32 : 0.78, fx0 = Math.sin(p.h), fz0 = Math.cos(p.h);
+    // In verticale il casco coprirebbe la pista: la camera sta un po' più su e più indietro
+    const up = view === 1 ? clamp((1.2 - camera.aspect) / 0.7, 0, 1) : 0, f = view === 1 ? -0.55 - up * 0.75 : 1.9, y = view === 1 ? 1.32 + up * 0.5 : 0.78, fx0 = Math.sin(p.h), fz0 = Math.cos(p.h);
     camera.position.set(p.x + fx0 * f + jx * 0.4, p.y + y + slope * f + jy * 0.4, p.z + fz0 * f);
-    L.set(camera.position.x + V.x * 12, camera.position.y - (view === 1 ? 1.1 : 0.3) + slope * 12 * (back ? -1 : 1), camera.position.z + V.z * 12); camera.fov = 66 + sp * 14;
+    L.set(camera.position.x + V.x * 12, camera.position.y - (view === 1 ? 1.1 + up * 0.9 : 0.3) + slope * 12 * (back ? -1 : 1), camera.position.z + V.z * 12); camera.fov = 66 + sp * 14;
   }
   camera.fov = Math.max(camera.fov, Math.min(view === 0 ? 86 : 74, wide(0.44 + sp * 0.08)));
   camera.lookAt(L); camera.updateProjectionMatrix();
@@ -211,6 +222,7 @@ function adapt(dt) { frames++; slow += dt; if (slow < 2) return; const f = frame
 function update(dt) {
   if (!paused) {
     clock += dt; input.poll();
+    if (state === 'wait' && input.wantsGo) go();
     if (state === 'grid') sequence(dt);
     simulate(dt); if (state !== 'menu') events();
     race.cars.forEach((c, i) => models[i].update(c, dt, at(track, track.slope, c.s), clock));
@@ -220,7 +232,7 @@ function update(dt) {
   sound.ctx && sound.update(race.player, race.cars, !paused && state !== 'menu');
 }
 
-chooseDifficulty(opts().difficulty); setup(); resize(); addEventListener('resize', resize);
+chooseDifficulty(opts().difficulty); begin(true); resize(); addEventListener('resize', resize);
 let last = performance.now();
 renderer.setAnimationLoop((now) => { const dt = clamp((now - last) / 1000, 0.0005, 0.1); last = now; adapt(dt); update(dt); renderer.render(scene, camera); });
 if (import.meta.env.DEV) window.__gp = { get race() { return race; }, get state() { return state; }, input, renderer, camera, scene, track, update, render: () => renderer.render(scene, camera), setView: (v) => { view = v; } };
