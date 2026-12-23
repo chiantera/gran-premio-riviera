@@ -86,8 +86,8 @@ h2 { font:400 40px/1 "Bowlby One",sans-serif; color:var(--red); }
 .pad button { border-radius:50%; font-size:calc(var(--b)*.23); padding:0; }
 .pad svg { width:46%; }
 #touch .pad button.down { background:var(--sun); }
-#padSteer { left:calc(var(--edge) - 16px); }
-#padPedals { right:calc(var(--edgeR) - 16px); grid-template-areas:". boost" "brake gas"; }
+#padSteer { left:calc(var(--edge) - 16px); padding-right:4px; }
+#padPedals { right:calc(var(--edgeR) - 16px); padding-left:4px; grid-template-areas:". boost" "brake gas"; }
 [data-k=boost] { grid-area:boost; } [data-k=brake] { grid-area:brake; } [data-k=gas] { grid-area:gas; }
 /* L'anello del boost è la carica rimasta */
 #touch [data-k=boost] { background:radial-gradient(circle closest-side,var(--sail) 80%,#0000 82%),conic-gradient(var(--sun) calc(var(--e,1)*360deg),#17305c 0); }
@@ -133,5 +133,10 @@ h2 { font:400 40px/1 "Bowlby One",sans-serif; color:var(--red); }
   #setup .go { margin:auto -20px 0 calc(var(--edge)*-1); padding-block:14px 12px; }
   #teams i { width:38px; height:38px; } #teams { justify-content:flex-start; gap:12px; }
   #results { columns:2; } #results li { break-inside:avoid; } #sheet .card { width:min(640px,100%); }
+}
+/* Tablet e portatili touch: c'è posto per la classifica, la mappa passa a destra */
+@media (min-width:761px) and (min-height:521px) {
+  .touch #lap { top:22px; } .touch #speed { left:calc(var(--edge) + 106px); top:70px; }
+  .touch #map { left:auto; right:var(--edgeR); top:122px; width:170px; height:170px; }
 }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
