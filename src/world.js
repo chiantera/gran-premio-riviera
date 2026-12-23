@@ -1,10 +1,9 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { SUN, buildSea, buildSky } from './sky.js';
 import { HALF_WIDTH, KERB, at, clamp, mod, pointAt, smooth } from './track.js';
 
 const SEA = -2.2;
-export const SUN = new THREE.Vector3(-0.62, 0.42, 0.66).normalize();
-const HORIZON = '#f3d3a6';
 
 export function rng(seed) { let a = seed; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
@@ -29,30 +28,8 @@ export function buildWorld(scene, renderer, track) {
   const rand = rng(7), T = track, n = T.n;
 
   // ---------- Luce e cielo ----------
-  scene.fog = new THREE.Fog(HORIZON, 350, 2300);
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(3500, 32, 20), new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { sun: { value: SUN }, hor: { value: new THREE.Color(HORIZON) }, mid: { value: new THREE.Color('#8fc3cf') }, top: { value: new THREE.Color('#2f7fb0') } },
-    vertexShader: 'varying vec3 d; void main(){ d=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-    fragmentShader: `varying vec3 d; uniform vec3 sun,hor,mid,top;
-      float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-      float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-      float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*ns(p);p=p*2.03+7.;a*=.5;}return s;}
-      void main(){ vec3 r=normalize(d); float y=max(r.y,0.);
-        vec3 c=mix(hor,mid,smoothstep(0.,.22,y)); c=mix(c,top,smoothstep(.15,.8,y));
-        float s=max(dot(r,sun),0.); c+=vec3(1.,.72,.38)*(pow(s,12.)*.28+pow(s,900.)*3.);
-        if(r.y>.02){ vec2 p=r.xz/(r.y+.12)*1.1; float cl=smoothstep(.52,.78,fb(p*vec2(.8,1.7)))*smoothstep(.03,.2,r.y); c=mix(c,vec3(1.,.93,.84)*(1.+s*.25),cl*.75); }
-        gl_FragColor=vec4(c,1.);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`,
-  }));
-  sky.frustumCulled = false; scene.add(sky);
-  const envScene = new THREE.Scene(); envScene.add(sky.clone());
-  const pm = new THREE.PMREMGenerator(renderer);
-  scene.environment = pm.fromScene(envScene, 0.01, 1, 5000).texture;
-  scene.environmentIntensity = 0.75;
-  const sun = new THREE.DirectionalLight('#ffe0b0', 3.4);
+  buildSky(scene, renderer);
+  const sun = new THREE.DirectionalLight('#ffdcae', 3.7);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -75, right: 75, top: 75, bottom: -75, near: 10, far: 420 });
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.06;
@@ -107,10 +84,10 @@ export function buildWorld(scene, renderer, track) {
     }
     g.putImageData(im, 0, 0);
   }, { srgb: false });
-  waves.repeat.set(130, 130);
-  const sea = new THREE.Mesh(new THREE.PlaneGeometry(7000, 7000).rotateX(-Math.PI / 2),
-    new THREE.MeshStandardMaterial({ color: '#0d7f96', roughness: 0.24, metalness: 0.1, normalMap: waves, normalScale: new THREE.Vector2(0.5, 0.5) }));
-  sea.position.y = SEA; scene.add(sea);
+  // La quota del terreno, letta dal mare per fondali e schiuma
+  const hts = new THREE.DataTexture(Uint16Array.from({ length: P.count }, (_, i) => THREE.DataUtils.toHalfFloat(P.getY(i))), seg + 1, seg + 1, THREE.RedFormat, THREE.HalfFloatType);
+  hts.minFilter = hts.magFilter = THREE.LinearFilter; hts.needsUpdate = true;
+  const seaTime = buildSea(scene, waves, hts, size, SEA);
 
   // ---------- Nastri lungo la pista ----------
   const ribbon = (fa, fb, { va = 0, vb = 1, uLen = 10, color, from = 0, count = n } = {}) => {
@@ -302,8 +279,7 @@ export function buildWorld(scene, renderer, track) {
     lights,
     setLights(k) { lights.forEach((l, i) => { l.material.emissiveIntensity = i < k ? 1.6 : 0; }); },
     update(time, focus) {
-      waves.offset.set(time * 0.006, time * 0.011);
-      sky.position.copy(focus);
+      seaTime(time);
       sun.target.position.copy(focus); sun.position.copy(focus).addScaledVector(SUN, 200);
     },
   };
